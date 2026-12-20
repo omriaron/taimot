@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>טעימות ראשונות</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#16121d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -233,6 +234,15 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:72ch}ul.tips li{marg
 .backup label.btn{display:inline-flex;align-items:center;min-height:44px;border-radius:14px;padding:8px 18px;font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ink);color:var(--ink);cursor:pointer;margin:0}
 .backup input{position:absolute;opacity:0;width:1px;height:1px}
 
+.installbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;border:1.5px dashed var(--gingham);border-radius:20px;padding:14px 18px;margin-bottom:24px}
+.installbar p{flex:1 1 240px;margin:0}
+.installbar[hidden],#installBox[hidden]{display:none}
+#installBox{margin-top:36px;padding-top:24px;border-top:1px solid var(--hair)}
+#installBox ol{padding-inline-start:20px;margin:8px 0 0}
+.gcal{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.gcal li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;background:var(--surf);border-radius:12px;padding:8px 12px;font-size:15px}
+.gcal a{font-weight:700;white-space:nowrap}
+.gcal a.done{color:var(--pea);text-decoration:none}
 @media(max-width:760px){.thero .wrap{grid-template-columns:minmax(0,1fr)}.plate{max-width:200px;order:-1}.apptitle{font-size:22px}.fact{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--hair)}.fact:first-child{border-top:0}}
 </style>
 </head>
@@ -253,6 +263,7 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:72ch}ul.tips li{marg
 <svg class="plate" id="plate" viewBox="0 0 320 320" role="img" aria-label="צלחת עם כמויות מומלצות לגיל"></svg>
 </div></div>
 <div class="wrap pbody">
+<div class="installbar" id="installBar" hidden><p>אפשר להתקין את טעימות כאפליקציה בטלפון, עם אייקון במסך הבית ועבודה גם בלי אינטרנט.</p><button type="button" data-install>התקנה</button><button type="button" class="ghost" id="installLater">לא עכשיו</button></div>
 <div id="todayTrial"></div>
 <div class="row"><h2>מה נותנים היום</h2><a href="#/week">לכל השבוע</a></div>
 <div class="todayplan" id="todayPlan"></div>
@@ -286,7 +297,7 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:72ch}ul.tips li{marg
 
 <section class="page" id="p-allergy" hidden><div class="wrap pbody" id="allergy">
 <p class="note">לכל אלרגן: 3 ימי ניסיון בשעה קבועה בבוקר עם כמות שעולה בהדרגה, ואחרי זה שמירה קבועה כפעמיים בשבוע. ההדרגה בכמויות היא דוגמה מקובלת, לא הנחיה רשמית, ולכן כדאי לאשר אותה מול רופא/ה.</p>
-<div class="calbox"><div><h3>הוספה ליומן</h3><p class="note" style="margin:4px 0 0">מוסיף ליומן את ימי הניסיון (10:00, עם הכמות של כל יום) ואירוע חוזר לשמירה על כל אלרגן שהוכנס, עם תזכורת 15 דקות לפני. ב־claude.ai זה נכנס ישר ליומן Google; באפליקציה בטלפון נוצר קובץ יומן שמוסיפים בלחיצה.</p></div><button type="button" id="calBtn">סנכרון ליומן</button></div>
+<div class="calbox"><div><h3>הוספה ליומן</h3><p class="note" style="margin:4px 0 0">מוסיף ליומן את ימי הניסיון (10:00, עם הכמות של כל יום) ואירוע חוזר לשמירה על כל אלרגן שהוכנס, עם תזכורת 15 דקות לפני. ב־claude.ai זה נכנס ישר ליומן Google; באייפון נוצר קובץ יומן שמוסיפים בלחיצה, ובאנדרואיד כל אירוע נפתח ב־Google Calendar.</p></div><button type="button" id="calBtn">סנכרון ליומן</button></div>
 <div id="calOut" aria-live="polite"></div>
 <div class="alls" id="allGrid"></div>
 </div></section>
@@ -376,6 +387,10 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:72ch}ul.tips li{marg
 </div>
 <p class="sample" id="sampleNote">מוצגים כרגע נתוני דוגמה. כשמכניסים תאריך לידה הם מתחלפים בנתונים שלכם.</p>
 <p><button class="ghost" id="reset" type="button">התחלה מחדש</button></p>
+<div id="installBox" hidden>
+<h2>התקנה בטלפון</h2>
+<div id="installHow"></div>
+</div>
 <div id="backupBox">
 <h2>גיבוי</h2>
 <p class="note">כל מה שמסמנים נשמר רק בטלפון הזה. כדאי לשמור גיבוי מדי פעם, ואפשר לשחזר אותו גם בטלפון אחר.</p>
@@ -395,6 +410,7 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:72ch}ul.tips li{marg
 <script>
 {
 const DAY=864e5;
+const ANDROID=/Android/i.test(navigator.userAgent),IOS=/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
 const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
@@ -853,6 +869,17 @@ toAdd.forEach(x=>{const e=x.ev;L.push('BEGIN:VEVENT',`UID:${x.k.replace(/[^a-z0-
 ...(e.recurrenceData||[]),`SUMMARY:${ie(e.summary)}`,`DESCRIPTION:${ie(e.description)}`,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:תזכורת','TRIGGER:-PT15M','END:VALARM','END:VEVENT')});
 L.push('END:VCALENDAR');
 const href='data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'));
+if(ANDROID&&toAdd.length){
+const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Jerusalem';
+const g=x=>{const e=x.ev,q=new URLSearchParams({action:'TEMPLATE',text:e.summary,dates:`${dt(e.startTime)}/${dt(e.endTime)}`,details:e.description,ctz:tz});
+if(e.recurrenceData)q.set('recur',e.recurrenceData[0]);return'https://calendar.google.com/calendar/render?'+q};
+o.innerHTML=`<p style="margin:0">לוחצים על "הוספה" ליד כל אירוע, והוא נפתח ב־Google Calendar לשמירה. אחרי שמוסיפים את כולם לוחצים על "סיימתי".</p>
+<ul class="gcal">${toAdd.map((x,i)=>`<li><span>${esc(x.label)}</span><a href="${g(x)}" target="_blank" rel="noopener" data-gi="${i}">הוספה</a></li>`).join('')}</ul>
+<button type="button" id="icsDone">סיימתי, לא להציע שוב</button> <a href="${href}" download="taimot.ics">קובץ יומן לכל האירועים</a>
+${toDel.length?`<p class="note">את אלה צריך למחוק ידנית ביומן: ${toDel.map(x=>esc(x.label||x.k)).join(', ')}</p>`:''}`;
+o.querySelectorAll('[data-gi]').forEach(a=>a.addEventListener('click',()=>{a.textContent='נפתח ✓';a.classList.add('done')}));
+const d=$('icsDone');d.onclick=()=>{toAdd.forEach(x=>S.cal[x.k]={id:null,label:x.label});toDel.forEach(x=>delete S.cal[x.k]);save();o.innerHTML='<p style="margin:0">מעולה. בפעם הבאה יוצעו רק אירועים חדשים.</p>'};
+return}
 o.innerHTML=`${toAdd.length?`<p style="margin:0 0 10px">נוצר קובץ יומן עם ${toAdd.length} אירועים. לוחצים עליו, ובאייפון בוחרים "הוסף הכל".</p><a class="btn" id="icsLink" download="taimot.ics" style="display:inline-flex;align-items:center;min-height:44px;border-radius:999px;padding:8px 18px;font-weight:800;background:var(--ink);color:var(--surf);text-decoration:none">פתיחת קובץ היומן</a> <button type="button" class="ghost" id="icsDone">הוספתי, לא להציע שוב</button>`:''}
 ${toDel.length?`<p class="note">את אלה צריך למחוק ידנית ביומן: ${toDel.map(x=>esc(x.label||x.k)).join(', ')}</p>`:''}`;
 const a=$('icsLink');if(a)a.href=href;
@@ -872,6 +899,27 @@ if(!d||!d.st)throw 0;S=d;all();$('backupMsg').textContent='הגיבוי שוחז
 catch(err){$('backupMsg').textContent='הקובץ הזה לא נראה כמו גיבוי של טעימות ראשונות.'}
 e.target.value='';
 });
+// installing as an app: Android gets the browser's own install prompt, iPhone gets the Safari steps
+let installEvt=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function renderInstall(){
+const box=$('installBox'),bar=$('installBar');
+if(window.claude||standalone()){box.hidden=true;bar.hidden=true;return}
+box.hidden=false;
+if(installEvt){$('installHow').innerHTML='<p class="note">מתקינים פעם אחת, ואחר כך פותחים מהאייקון במסך הבית.</p><button type="button" data-install>התקנה כאפליקציה</button>';
+bar.hidden=!!S.installLater}
+else if(IOS)$('installHow').innerHTML='<ol><li>פותחים את האתר ב־Safari.</li><li>לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה).</li><li>בוחרים "הוסף למסך הבית" ואז "הוסף".</li></ol>';
+else if(ANDROID)$('installHow').innerHTML='<ol><li>פותחים את האתר ב־Chrome.</li><li>לוחצים על שלוש הנקודות למעלה.</li><li>בוחרים "התקנת אפליקציה" או "הוספה למסך הבית".</li></ol>';
+else $('installHow').innerHTML='<p class="note">פותחים את הכתובת בטלפון: באייפון ב־Safari ובאנדרואיד ב־Chrome, ומוסיפים למסך הבית.</p>';
+}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall()});
+addEventListener('appinstalled',()=>{installEvt=null;renderInstall()});
+document.addEventListener('click',async e=>{
+if(e.target.closest('[data-install]')&&installEvt){installEvt.prompt();await installEvt.userChoice.catch(()=>{});installEvt=null;renderInstall()}
+if(e.target.id==='installLater'){S.installLater=true;save();renderInstall()}
+});
+renderInstall();
+
 if('serviceWorker' in navigator&&!window.claude&&/^(https:|http:\/\/(127\.0\.0\.1|localhost))/.test(location.href)){
 navigator.serviceWorker.register('sw.js').catch(()=>{});
 }

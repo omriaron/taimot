@@ -1,13 +1,14 @@
 // Offline support for טעימות ראשונות.
 // Bump VERSION whenever index.html or icons change, so phones pick up the new version.
-const VERSION = 'taimot-v4';
+const VERSION = 'taimot-v5';
 const SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icons/apple-touch-icon.png',
+  './icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
