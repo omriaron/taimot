@@ -311,6 +311,35 @@ button.wide{width:100%;min-height:52px;margin-top:4px}
 .todaymeds{margin-bottom:16px}
 .todaymeds h3{margin-bottom:8px}
 @media(max-width:820px){.fl,.calc{grid-template-columns:minmax(0,1fr)}}
+/* first-run welcome */
+.welcome{--g:color-mix(in srgb,var(--gingham) 22%,transparent);position:fixed;inset:0;z-index:20;overflow-y:auto;display:grid;place-items:center;
+background-color:var(--page);background-image:linear-gradient(90deg,var(--g) 50%,transparent 50%),linear-gradient(var(--g) 50%,transparent 50%);background-size:44px 44px;
+padding:max(16px,env(safe-area-inset-top,0px)) 14px max(16px,env(safe-area-inset-bottom,0px))}
+.welcome[hidden]{display:none}
+.wcard{background:var(--surf);border-radius:30px;padding:clamp(22px,5vw,40px);width:min(100%,600px);display:flex;flex-direction:column;gap:14px}
+.wdots{display:flex;gap:6px}
+.wdots i{width:28px;height:6px;border-radius:99px;background:var(--hair)}
+.wdots i.on{background:var(--gingham)}
+.wstep h1{font-size:clamp(40px,9vw,60px);line-height:.95}
+.wstep h2{font-size:clamp(28px,6vw,36px)}
+.wlead{font-size:19px;color:var(--mute);margin:10px 0 16px;max-width:40ch}
+.wfeat{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.wfeat li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start}
+.wfeat .ic{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:color-mix(in srgb,var(--gingham) 14%,transparent);color:var(--gingham)}
+.wfeat .ic svg{width:26px;height:26px}
+.wfeat b{display:block;font:600 19px/1.2 Fredoka,Assistant,sans-serif}
+.wfeat span{color:var(--mute);font-size:16px;line-height:1.5}
+.wtime{list-style:none;margin:0;padding:0;border-inline-start:4px solid var(--hair);display:grid;gap:16px}
+.wtime li{position:relative;padding-inline-start:20px}
+.wtime li::before{content:"";position:absolute;inset-inline-start:-11px;top:6px;width:14px;height:14px;border-radius:50%;background:var(--surf);border:3px solid var(--gingham)}
+.wtime b{display:block;font:600 19px/1.2 Fredoka,Assistant,sans-serif}
+.wtime span{color:var(--mute)}
+.wsmall{font-size:15px;color:var(--mute);margin:18px 0 0;padding-top:14px;border-top:1px dashed var(--hair)}
+.wform{margin-top:12px}
+.wnav{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:6px}
+.wnav #wNext{flex:1 1 180px;min-height:52px;font-size:18px}
+.wlink{background:transparent;color:var(--gingham);padding:8px 4px;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+body.wopen{overflow:hidden}
 @media(max-width:760px){.thero .wrap{grid-template-columns:minmax(0,1fr)}.plate{max-width:200px;order:-1}.apptitle{font-size:22px}.fact{border-inline-start:0;padding-inline-start:0;border-top:1px solid var(--hair)}.fact:first-child{border-top:0}}
 </style>
 </head>
@@ -551,7 +580,7 @@ button.wide{width:100%;min-height:52px;margin-top:4px}
 <p class="agebig" id="ageOut" aria-live="polite"></p>
 </div>
 <p class="sample" id="sampleNote">מוצגים כרגע נתוני דוגמה. כשמכניסים תאריך לידה הם מתחלפים בנתונים שלכם.</p>
-<p><button class="ghost" id="reset" type="button">התחלה מחדש</button></p>
+<p><button class="ghost" id="reset" type="button">התחלה מחדש</button> <button class="ghost" id="aboutApp" type="button">מה האפליקציה עושה</button></p>
 <div id="installBox" hidden>
 <h2>התקנה בטלפון</h2>
 <div id="installHow"></div>
@@ -563,6 +592,52 @@ button.wide{width:100%;min-height:52px;margin-top:4px}
 </div>
 </div></section>
 </main>
+
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="wTitle" hidden>
+<div class="wcard">
+<div class="wdots" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<div class="wstep" data-step="0">
+<h1 id="wTitle">טעימות ראשונות</h1>
+<p class="wlead">מהבקבוק הראשון ועד הארוחה המשפחתית: כמה לתת, מה לתת ומתי, לפי הגיל של התינוק שלכם.</p>
+<ul class="wfeat">
+<li data-ic="feeds"><div><b>האכלות</b><span>יומן הנקות, בקבוקים ושאיבות. רואים כמה זמן עבר מההאכלה האחרונה, באיזה צד להתחיל, וכמה חלב או תמ״ל מתאים לגיל ולמשקל.</span></div></li>
+<li data-ic="foods"><div><b>טעימות</b><span>מה מתאים לאכול בכל גיל, בכמה ואיך להכין, ותפריט שבועי שמכניס מזון חדש אחד כל 3 ימים.</span></div></li>
+<li data-ic="today"><div><b>אלרגנים וברזל</b><span>לו״ז ניסיון עם כמויות לביצה, בוטנים, טחינה, חיטה ודגים, ושמירה עליהם כל שבוע. בכל ארוחה בודקים שיש ברזל וויטמין C.</span></div></li>
+<li data-ic="meds"><div><b>תרופות ותוספים</b><span>ויטמין D, ברזל ותרופות שמוסיפים לבד. רושמים כל מנה, מקבלים אזהרה ממנה כפולה ותזכורות ביומן.</span></div></li>
+</ul>
+</div>
+
+<div class="wstep" data-step="1" hidden>
+<h2>האפליקציה גדלה עם התינוק</h2>
+<p class="wlead">מכניסים תאריך לידה פעם אחת, והמסך הראשי משתנה לבד לפי הגיל.</p>
+<ol class="wtime">
+<li><b>עד 4 חודשים</b><span>חלב אם או תמ״ל, כמה ומתי, וויטמין D כל יום.</span></li>
+<li><b>⁦4–6⁩ חודשים</b><span>מתחילים תוסף ברזל ומתכוננים לטעימות.</span></li>
+<li><b>מגיל חצי שנה</b><span>טעימות, אלרגנים, ברזל ותפריט שבועי, לצד החלב.</span></li>
+<li><b>מגיל שנה</b><span>אוכל משפחתי, בחתיכות בטוחות.</span></li>
+</ol>
+<p class="wsmall">הכל נשמר רק בטלפון, בלי הרשמה, ועובד גם בלי אינטרנט. המידע מבוסס על משרד הבריאות, ה־AAP, ה־NHS וה־CDC, ולא מחליף רופא/ה או טיפת חלב.</p>
+</div>
+
+<div class="wstep" data-step="2" hidden>
+<h2>נתחיל מהתינוק שלכם</h2>
+<div class="form wform">
+<div><label for="wName">שם</label><input id="wName" placeholder="לא חובה" autocomplete="off"></div>
+<div><label for="wBirth">תאריך לידה</label><input id="wBirth" type="date"></div>
+<div><label for="wKg">משקל עדכני (ק״ג)</label><input id="wKg" type="number" step="0.01" min="1" max="25" inputmode="decimal" placeholder="לא חובה, צריך לחישוב תמ״ל"></div>
+<div><label>איך מאכילים כרגע</label><div class="pick" id="wMode"><button type="button" data-m="breast" aria-pressed="true">חלב אם</button><button type="button" data-m="formula" aria-pressed="false">תמ״ל</button><button type="button" data-m="mix" aria-pressed="false">משולב</button></div></div>
+</div>
+<p class="warn" id="wErr" aria-live="polite" style="margin:8px 0 0"></p>
+</div>
+
+<div class="wnav">
+<button type="button" id="wNext">המשך</button>
+<button type="button" class="ghost" id="wBack" hidden>חזרה</button>
+<button type="button" class="wlink" id="wSkip">לדלג ולראות דוגמה</button>
+</div>
+</div>
+</div>
 
 <nav class="tabbar" aria-label="ניווט">
 <a href="#/today" data-tab="today"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><circle cx="12" cy="13" r="4"/><path d="M12 2.5v2"/></svg></span><span>היום</span></a>
@@ -734,6 +809,7 @@ log:[{t:'breast',at:Date.now()-6.5*36e5,side:'L',min:15},{t:'bottle',at:Date.now
 meds:[{id:'vitd',n:'ויטמין D3',dose:'2 טיפות (400 יחידות)',kind:'fixed',every:24,first:'09:00',min:18,max:null,until:null,note:'מלידה עד גיל שנה',preset:'vitd'}],medLog:[{id:'vitd',at:Date.now()-20*36e5}]});
 let S;
 try{S=window.claude?.hot?.data||JSON.parse(localStorage.getItem('tastes1')||'null')}catch(e){}
+const firstRun=!S||!S.st;
 if(!S||!S.st)S=sample();
 if(!S.birth&&S.months!=null){S.birth=monthsAgo(Math.floor(S.months))}
 const save=()=>{try{localStorage.setItem('tastes1',JSON.stringify(S))}catch(e){}};
@@ -1303,6 +1379,47 @@ let tick=0;
 setInterval(()=>{tick++;const p=location.hash.replace(/^#\/?/,'').split('/')[0]||'today';
 if(p==='feeds'&&S.run)renderSince();
 else if(tick%30===0&&(p==='today'||p==='feeds')){renderSince();if(p==='today')renderMeds()}},1000);
+
+// ===== first-run welcome =====
+let wStep=0,wFromProfile=false;
+document.querySelectorAll('.wfeat li').forEach(li=>{const src=document.querySelector(`.tabbar a[data-tab=${li.dataset.ic}] .ic`);if(src)li.insertAdjacentHTML('afterbegin',`<span class="ic" aria-hidden="true">${src.innerHTML}</span>`)});
+function showStep(n){
+wStep=n;document.querySelectorAll('.wstep').forEach(x=>x.hidden=+x.dataset.step!==n);
+document.querySelectorAll('.wdots i').forEach((x,i)=>x.classList.toggle('on',i<=n));
+const last=wFromProfile?n===1:n===2;
+document.querySelectorAll('.wdots i')[2].hidden=wFromProfile;
+$('wBack').hidden=n===0;
+$('wNext').textContent=!last?'המשך':wFromProfile?'סגירה':'התחלה';
+$('wSkip').hidden=wFromProfile;
+$('wSkip').textContent=last?'קודם להסתכל על דוגמה':'לדלג ולראות דוגמה';
+$('wErr').textContent='';
+const h=document.querySelector(`.wstep[data-step="${n}"] h1,.wstep[data-step="${n}"] h2`);if(h){h.tabIndex=-1;h.focus({preventScroll:true})}
+$('welcome').scrollTop=0;
+}
+function openWelcome(fromProfile){
+wFromProfile=!!fromProfile;$('welcome').hidden=false;document.body.classList.add('wopen');
+$('wBirth').max=iso(today());$('wName').value=S.sample?'':S.name||'';$('wBirth').value=S.sample?'':S.birth||'';$('wKg').value=S.sample?'':S.weight||'';
+$('wMode').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===(S.sample?'breast':S.feedMode||'breast')));
+showStep(0);
+}
+function closeWelcome(){$('welcome').hidden=true;document.body.classList.remove('wopen');S.welcomed=true;save()}
+$('wNext').onclick=()=>{
+if(wStep<1||wStep<2&&!wFromProfile){showStep(wStep+1);return}
+if(wFromProfile){closeWelcome();return}
+const b=$('wBirth').value;
+if(!b){$('wErr').textContent='צריך תאריך לידה כדי להתאים את האפליקציה לגיל.';$('wBirth').focus();return}
+if(parse(b)>today()){$('wErr').textContent='תאריך הלידה לא יכול להיות בעתיד.';$('wBirth').focus();return}
+const kg=Math.round(+$('wKg').value*100)/100;
+S={name:$('wName').value.trim(),birth:b,sample:false,st:{},cal:S.cal||{},welcomed:true,feedMode:$('wMode').querySelector('[aria-pressed=true]').dataset.m};
+ensure();
+if(kg){S.weight=kg;S.wDate=iso(today());S.weights=[{d:S.wDate,kg}]}
+closeWelcome();all();location.hash='#/today';window.scrollTo(0,0);
+};
+$('wBack').onclick=()=>showStep(Math.max(0,wStep-1));
+$('wSkip').onclick=closeWelcome;
+$('aboutApp').onclick=()=>openWelcome(true);
+$('welcome').addEventListener('keydown',e=>{if(e.key==='Escape'&&(wFromProfile||S.welcomed))closeWelcome()});
+if(firstRun||S.sample&&!S.welcomed)openWelcome(false);
 
 // pages: hash router, tab bar, segmented controls
 const TITLES={today:'היום',feeds:'האכלות',week:'תפריט שבועי',foods:'מאכלים',meds:'תרופות',guide:'מדריך',profile:'פרטי התינוק'};
