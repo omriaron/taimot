@@ -102,12 +102,16 @@ body[data-page=today] #babyChip>span:first-child{display:none}
 .scene{display:block;width:100%;max-width:470px;justify-self:center}
 .samplebar{background:var(--yolkT);border-radius:16px;padding:12px 16px;margin-bottom:22px;font-size:16px}
 .samplebar a{font-weight:700}
-.quick{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-bottom:28px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:28px}
 .quick a,.acts button{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-weight:700;font-size:16px;background:none;padding:4px;border-radius:20px;min-height:0}
 .quick .ico,.acts .ico{width:46px;height:46px}
-.quick i,.acts i{display:grid;place-items:center;width:78px;height:78px;border-radius:50%;background:var(--c-feeds)}
+.quick i,.acts i{display:grid;place-items:center;width:min(78px,100%);aspect-ratio:1;border-radius:50%;background:var(--c-feeds)}
 .quick a:nth-child(2) i,.acts button:nth-child(2) i{background:var(--c-today)}
 .quick a:nth-child(3) i,.acts button:nth-child(3) i{background:var(--c-meds)}
+.quick a:nth-child(4) i,.acts button:nth-child(4) i{background:var(--c-foods)}
+.quick a>i,.acts button>i{align-self:center}
+.dia button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 4px 10px;min-width:0;border-radius:22px;font-size:16px}
+.dia .ico{width:68px;height:68px}
 .row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
 .row h2{margin:0}
 .row a,.linkbtn{font-weight:700;white-space:nowrap}
@@ -293,7 +297,7 @@ ul.tips{padding-inline-start:20px;margin:20px 0 0;max-width:66ch}ul.tips li{marg
 .since p{margin:3px 0;color:var(--mute)}.since .big{color:var(--ink);margin-block:2px 8px}.since .hint{color:var(--ink);font-weight:700}
 .fbottle{width:92px;height:auto}
 .fbottle rect.lv{transition:y .5s,height .5s}
-.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:18px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:18px}
 .acts button[aria-expanded=true] i{box-shadow:0 0 0 4px var(--page),0 0 0 8px var(--ink)}
 .form2{background:var(--tray);border-radius:24px;padding:18px;margin-top:18px;display:grid;gap:14px}
 .form2 .r{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
@@ -411,7 +415,7 @@ body.wopen{overflow:hidden}
 </div></div>
 <div class="wrap pbody">
 <p class="samplebar" id="sampleBar">אלה נתוני דוגמה. <a href="#/profile">הכניסו תאריך לידה</a> כדי להתחיל עם התינוק שלכם.</p>
-<div class="quick" id="quick"><a href="#/feeds" data-quick="breast"><i data-ic="drop"></i>הנקה</a><a href="#/feeds" data-quick="bottle"><i data-ic="bottle"></i>בקבוק</a><a href="#/feeds" data-quick="pump"><i data-ic="pump"></i>שאיבה</a></div>
+<div class="quick" id="quick"><a href="#/feeds" data-quick="breast"><i data-ic="drop"></i>הנקה</a><a href="#/feeds" data-quick="bottle"><i data-ic="bottle"></i>בקבוק</a><a href="#/feeds" data-quick="pump"><i data-ic="pump"></i>שאיבה</a><a href="#/feeds" data-quick="diaper"><i data-ic="dboth"></i>יציאות</a></div>
 <div id="todayFeed"></div>
 <div class="installbar" id="installBar" hidden><p>אפשר להתקין את טעימות כאפליקציה בטלפון, עם אייקון במסך הבית ועבודה גם בלי אינטרנט.</p><button type="button" data-install>התקנה</button><button type="button" class="ghost" id="installLater">לא עכשיו</button></div>
 <div id="todayMeds"></div>
@@ -464,6 +468,7 @@ body.wopen{overflow:hidden}
 <button type="button" data-open="breast" aria-expanded="false"><i data-ic="drop"></i>הנקה</button>
 <button type="button" data-open="bottle" aria-expanded="false"><i data-ic="bottle"></i>בקבוק</button>
 <button type="button" data-open="pump" aria-expanded="false"><i data-ic="pump"></i>שאיבה</button>
+<button type="button" data-open="diaper" aria-expanded="false"><i data-ic="dboth"></i>יציאות</button>
 </div>
 <div class="form2" id="f-breast" hidden>
 <div class="pick" id="side"><button type="button" data-s="R" aria-pressed="true">ימין</button><button type="button" data-s="L" aria-pressed="false">שמאל</button></div>
@@ -475,6 +480,11 @@ body.wopen{overflow:hidden}
 <div class="form2" id="f-bottle" hidden>
 <div class="pick" id="milkType"><button type="button" data-k="breast" aria-pressed="true">חלב אם</button><button type="button" data-k="formula" aria-pressed="false">תמ״ל</button></div>
 <div class="r"><div><label for="btMl">כמה אכל (מ״ל)</label><input id="btMl" type="number" min="5" max="400" step="5" inputmode="numeric" placeholder="90"></div><div><label for="btAt">שעה</label><input id="btAt" type="time"></div><button type="button" class="save" id="btSave">שמירה</button></div>
+</div>
+<div class="form2" id="f-diaper" hidden>
+<div class="pick dia" id="dKind" role="group" aria-label="מה היה בחיתול"><button type="button" data-d="pee" aria-pressed="false"><i data-ic="dpee"></i>רק פיפי</button><button type="button" data-d="poo" aria-pressed="false"><i data-ic="dpoo"></i>רק קקי</button><button type="button" data-d="both" aria-pressed="false"><i data-ic="dboth"></i>גם וגם</button></div>
+<div class="r"><div><label for="dAt">שעה</label><input id="dAt" type="time"></div><button type="button" class="save" id="dSave">שמירה</button></div>
+<p class="note" id="dErr" role="alert" style="margin:0" hidden>בוחרים קודם אחד משלושת החיתולים.</p>
 </div>
 <div class="form2" id="f-pump" hidden>
 <div class="pick" id="pumpMode"><button type="button" data-p="split" aria-pressed="true">כל צד בנפרד</button><button type="button" data-p="both" aria-pressed="false">שני הצדדים יחד</button></div>
@@ -781,7 +791,13 @@ tofu:()=>P('M6 28l20-9 18 8-19 10z','#fffaf0')+P('M6 28l19 9v20L6 47z','#eadfc4'
 honey:()=>jar('#ffb21a','#fff3cf','#e0503b')+C(32,41,5,'#ffb21a')+L('M27 41h10','#8a4b0a',2),
 cowmilk:()=>P('M16 22l6-13h20l6 13v34c0 2-2 4-4 4H20c-2 0-4-2-4-4z','#eef3fc')+P('M16 22h32v7H16zM22 9h20l1-5H21z','#4a90d9')+P('M16 40c8-5 12 4 20 0 6-3 9-1 12 0v16c0 2-2 4-4 4H20c-2 0-4-2-4-4z','#cfe3f7')
 };
+const nappy=x=>`<g stroke="#8fa9d1" stroke-width="2.5" stroke-linejoin="round">${P('M5 13h54c3 15-2 25-13 29-5 2-7 6-7 14H25c0-8-2-12-7-14C7 38 2 28 5 13z','#fffdf4')}</g>`+P('M5 13h54c1 4 1 7 0 10H5c-1-3-1-6 0-10z','#5aa9e6')+P('M3 12h11v12H3zM50 12h11v12H50z','#ffcb3d')+x;
+const pee=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M0-10c5 6 7 9 7 13a7 7 0 0 1-14 0c0-4 2-7 7-13z','#f2a900')}</g>`;
+const poo=(x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">${P('M1-11c4 2 5 5 3 7 4 1 5 4 3 7 4 1 5 7 0 7H-7c-5 0-4-6 0-7-2-3-1-6 3-7 3-1 5-3 5-7z','#8a5a34')+C(-3,4,1.5,'#fff')+C(3,4,1.5,'#fff')}</g>`;
 const ICON={
+dpee:()=>nappy(pee(32,37,1.15)),
+dpoo:()=>nappy(poo(32,38,1.15)),
+dboth:()=>nappy(pee(41,35,.95)+poo(24,35,.95)),
 drop:()=>P('M32 4c10 15 19 24 19 36 0 12-8 20-19 20s-19-8-19-20C13 28 22 19 32 4z','#fffdf4')+P('M32 4c10 15 19 24 19 36 0 12-8 20-19 20-4 0-8-1-11-3 15-2 21-13 20-25-1-10-5-18-9-28z','#5aa9e6')+L('M20 39c0 6 3 10 7 12','#5aa9e6',3.5),
 bottle:()=>P('M27 14c0-3 1-4 1-7 0-4 8-4 8 0 0 3 1 4 1 7z','#e8a15f')+P('M19 14h26c2 0 3 1 3 3v5H16v-5c0-2 1-3 3-3z','#e23f56')+P('M18 22h28c2 4 2 7 2 12v20c0 4-3 6-6 6H22c-3 0-6-2-6-6V34c0-5 0-8 2-12z','#e6effb')+P('M16 36h32v18c0 4-3 6-6 6H22c-3 0-6-2-6-6z','#fffdf4')+L('M38 34h6M40 42h4M38 50h6','#5b86c9',2.6),
 pump:()=>P('M4 10c2-3 6-3 8 0l12 14-8 9L4 22c-2-3-2-9 0-12z','#ffb9c6')+P('M16 22h20c4 0 6 2 6 6v4H20z','#e23f56')+P('M20 32h24c2 3 3 6 3 9v13c0 4-3 6-6 6H23c-3 0-6-2-6-6V41c0-3 1-6 3-9z','#e6effb')+P('M17 44h30v10c0 4-3 6-6 6H23c-3 0-6-2-6-6z','#fffdf4')+L('M42 26c8-1 12-5 13-12','#8a94b5',3.5)+C(55,11,6,'#8a94b5'),
@@ -966,7 +982,7 @@ const sample=()=>({name:'',birth:monthsAgo(7),sample:true,st:{
 avocado:{s:'ok'},sweetpot:{s:'ok'},oat:{s:'ok'},egg:{s:'ok'},banana:{s:'ok'},
 beef:{s:'ok'},lentil:{s:'ok'},carrot:{s:'ok'},zucchini:{s:'ok'},broccoli:{s:'ok'},strawberry:{s:'ok'},
 peanut:{s:'trial',d:iso(new Date(today()-DAY))}},weight:7.8,wDate:iso(today()),weights:[{d:iso(today()),kg:7.8}],feedMode:'mix',mix:50,
-log:[{t:'breast',at:Date.now()-6.5*36e5,side:'L',min:15},{t:'bottle',at:Date.now()-3.2*36e5,ml:180,k:'formula'},{t:'pump',at:Date.now()-2.5*36e5,r:70,l:60}],
+log:[{t:'breast',at:Date.now()-6.5*36e5,side:'L',min:15},{t:'bottle',at:Date.now()-3.2*36e5,ml:180,k:'formula'},{t:'pump',at:Date.now()-2.5*36e5,r:70,l:60},{t:'diaper',at:Date.now()-1.2*36e5,k:'pee'},{t:'diaper',at:Date.now()-5*36e5,k:'both'}],
 meds:[{id:'vitd',n:'ויטמין D3',dose:'2 טיפות (400 יחידות)',kind:'fixed',every:24,first:'09:00',min:18,max:null,until:null,note:'מלידה עד גיל שנה',preset:'vitd'}],medLog:[{id:'vitd',at:Date.now()-20*36e5}]});
 let S;
 try{S=window.claude?.hot?.data||JSON.parse(localStorage.getItem('tastes1')||'null')}catch(e){}
@@ -1438,6 +1454,8 @@ function bottleSvg(ml,goal){
 const p=goal?Math.min(1,ml/goal):ml?.5:0,H=128*p;
 return`<svg class="fbottle" width="92" height="190" viewBox="0 0 100 206" role="img" aria-label="${ml} מ״ל${goal?` מתוך ${goal}`:''}"><clipPath id="btc"><rect x="8" y="62" width="84" height="140" rx="24"/></clipPath>${P('M38 34c0-9 5-12 5-22 0-13 14-13 14 0 0 10 5 13 5 22z','#e8a15f')}<rect x="20" y="32" width="60" height="24" rx="8" fill="#e23f56"/><g clip-path="url(#btc)"><rect x="8" y="62" width="84" height="140" fill="var(--c-feeds)"/><rect class="lv" x="8" y="${202-H}" width="84" height="${H}" fill="#fffdf4"/></g>${[90,116,142,168].map((y,i)=>L(`M76 ${y}h${i%2?-10:-18}`,'#4a7ab8',4)).join('')}</svg>`}
 const feedIc={breast:'drop',bottle:'bottle',pump:'pump'};
+const logIc=e=>e.t==='diaper'?'d'+e.k:feedIc[e.t];
+const diaperN={pee:'רק פיפי',poo:'רק קקי',both:'פיפי וקקי'};
 function day24(){
 const now=Date.now(),x=t=>344-(1-(now-t)/(24*HOUR))*328,es=S.log.filter(e=>now-e.at<24*HOUR&&e.at<=now&&isFeed(e));
 const h0=new Date(now);h0.setMinutes(0,0,0);let ticks='';
@@ -1449,33 +1467,39 @@ const now=Date.now(),es=[...S.log].sort((a,b)=>b.at-a.at);
 const day=es.filter(e=>now-e.at<24*HOUR);
 const feeds=day.filter(isFeed).length,bml=day.filter(e=>e.t==='bottle').reduce((a,e)=>a+e.ml,0),bmin=day.filter(e=>e.t==='breast').reduce((a,e)=>a+e.min,0);
 const pumped=day.filter(e=>e.t==='pump').reduce((a,e)=>a+pumpMl(e),0);
+const dia=day.filter(e=>e.t==='diaper'),wet=dia.filter(e=>e.k!=='poo').length,dirty=dia.filter(e=>e.k!=='pee').length;
 const s4=S.log.filter(e=>now-e.at<96*HOUR);
 const stock=Math.max(0,s4.filter(e=>e.t==='pump').reduce((a,e)=>a+pumpMl(e),0)-s4.filter(e=>e.t==='bottle'&&e.k==='breast').reduce((a,e)=>a+e.ml,0));
 const old=S.log.filter(e=>e.t==='pump'&&now-e.at>=72*HOUR&&now-e.at<96*HOUR).reduce((a,e)=>a+pumpMl(e),0);
 const c=milkCalc(),over=c.day&&S.feedMode==='formula'&&bml>c.day[1];
 $('fsum').innerHTML=`<div><b>${feeds}</b><span>האכלות ב־24 שעות</span></div><div class="${over?'over':''}"><b>${bml} מ״ל</b><span>מבקבוק${c.day&&S.feedMode!=='breast'?`, יעד ${rng(c.day[0],c.day[1])}`:''}</span></div>
 <div><b>${bmin} דק׳</b><span>הנקה</span></div><div><b>${pumped} מ״ל</b><span>נשאב</span></div>
+<div><b>${wet}</b><span>חיתולים עם פיפי</span></div><div><b>${dirty}</b><span>חיתולים עם קקי</span></div>
 <div class="wide"><b>${stock} מ״ל</b><span>חלב שאוב במלאי: מה שנשאב ב־4 הימים האחרונים, פחות מה שניתן בבקבוק.${old?` <b class="warn">${old} מ״ל נשאבו לפני יותר מ־3 ימים: להשתמש עד מחר או להקפיא.</b>`:''}</span></div>`;
 const shown=es.filter(e=>now-e.at<48*HOUR);
-$('tl').innerHTML=shown.map(e=>{const what=e.t==='breast'?`<b>הנקה</b><small>${bdesc(e)}`:e.t==='bottle'?`<b>${e.ml} מ״ל</b><small>${e.k==='formula'?'תמ״ל':'חלב אם'} בבקבוק`:`<b>נשאבו ${pumpMl(e)} מ״ל</b><small>${e.ml?'שני הצדדים יחד':`ימין ${e.r||0}, שמאל ${e.l||0}`}`;
-return`<li><time>${hmT(e.at)}</time>${icon(feedIc[e.t],40)}<span>${what}${new Date(e.at).toDateString()!==new Date().toDateString()?', אתמול':''}</small></span><button type="button" data-del="${e.at}" aria-label="מחיקת הרישום מ־${hmT(e.at)}">×</button></li>`}).join('')||'<li class="emptyl">עוד אין רישומים ב־48 השעות האחרונות.</li>';
+$('tl').innerHTML=shown.map(e=>{const what=e.t==='breast'?`<b>הנקה</b><small>${bdesc(e)}`:e.t==='bottle'?`<b>${e.ml} מ״ל</b><small>${e.k==='formula'?'תמ״ל':'חלב אם'} בבקבוק`:e.t==='diaper'?`<b>${diaperN[e.k]}</b><small>חיתול`:`<b>נשאבו ${pumpMl(e)} מ״ל</b><small>${e.ml?'שני הצדדים יחד':`ימין ${e.r||0}, שמאל ${e.l||0}`}`;
+return`<li><time>${hmT(e.at)}</time>${icon(logIc(e),40)}<span>${what}${new Date(e.at).toDateString()!==new Date().toDateString()?', אתמול':''}</small></span><button type="button" data-del="${e.at}" aria-label="מחיקת הרישום מ־${hmT(e.at)}">×</button></li>`}).join('')||'<li class="emptyl">עוד אין רישומים ב־48 השעות האחרונות.</li>';
 $('tlMore').textContent=S.log.length>shown.length?`מוצגות 48 השעות האחרונות. בסך הכל ${S.log.length} רישומים.`:'';
 renderCalc();
 }
-const addLog=e=>{edit();S.log.push(e);S.log=S.log.filter(x=>Date.now()-x.at<60*DAY);save();renderFeeds()};
+// המחיקה מזהה רישום לפי at, אז שני רישומים באותה דקה מקבלים זמן שונה
+const addLog=e=>{edit();while(S.log.some(x=>x.at===e.at))e.at++;S.log.push(e);S.log=S.log.filter(x=>Date.now()-x.at<60*DAY);save();renderFeeds()};
+const clearDia=()=>{$('dKind').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',false));$('dErr').hidden=true};
 const setPump=m=>{$('pumpMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===m));$('pBoth').hidden=m!=='both';$('pSplit').hidden=m==='both'};
 const pickV=(id,attr)=>$(id).querySelector('[aria-pressed=true]').dataset[attr];
 const atFrom=v=>{if(!v)return Date.now();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d>Date.now()+MIN)d.setDate(d.getDate()-1);return+d};
 document.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;
 const open=b.getAttribute('aria-expanded')!=='true';
 document.querySelectorAll('.acts button').forEach(x=>{x.setAttribute('aria-expanded',x===b&&open);$('f-'+x.dataset.open).hidden=!(x===b&&open)});
-const t=new Date(),v=`${pad(t.getHours())}:${pad(t.getMinutes())}`;['bAt','btAt','pAt'].forEach(id=>$(id).value=v);
+const t=new Date(),v=`${pad(t.getHours())}:${pad(t.getMinutes())}`;['bAt','btAt','pAt','dAt'].forEach(id=>$(id).value=v);
+if(b.dataset.open==='diaper')clearDia();
 if(b.dataset.open==='pump')setPump(S.pumpMode==='both'?'both':'split');
 if(b.dataset.open==='bottle')$('milkType').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===(S.feedMode==='formula'?'formula':'breast')))});
 document.addEventListener('click',e=>{const b=e.target.closest('.pick button');if(!b)return;const g=b.parentElement;
 g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 if(g.id==='side'&&S.run){S.run.side=b.dataset.s;save();renderSince()}
 if(g.id==='fmode'){edit();S.feedMode=b.dataset.m;save();renderFeeds()}
+if(g.id==='dKind')$('dErr').hidden=true;
 if(g.id==='pumpMode'){S.pumpMode=b.dataset.p;save();setPump(S.pumpMode)}
 if(g.id==='mKind')$('mFixed').hidden=b.dataset.k==='prn'});
 $('tStart').onclick=()=>{edit();S.run={start:Date.now(),side:pickV('side','s')};save();renderSince()};
@@ -1483,6 +1507,7 @@ $('tSwitch').onclick=()=>{const r=S.run,m=Math.max(1,Math.round((Date.now()-r.st
 $('tStop').onclick=()=>{const r=S.run,parts=[...(r.parts||[]),{side:r.side,min:Math.max(1,Math.round((Date.now()-r.start)/MIN))}];S.run=null;addLog({t:'breast',at:r.first||r.start,side:r.side,min:parts.reduce((a,x)=>a+x.min,0),parts})};
 $('bSave').onclick=()=>{const m=+$('bMin').value;if(!(m>0&&m<=180)){$('bMin').focus();return}addLog({t:'breast',at:atFrom($('bAt').value),side:pickV('side','s'),min:m});$('bMin').value=''};
 $('btSave').onclick=()=>{const m=+$('btMl').value;if(!(m>0&&m<=500)){$('btMl').focus();return}addLog({t:'bottle',at:atFrom($('btAt').value),ml:m,k:pickV('milkType','k')});$('btMl').value=''};
+$('dSave').onclick=()=>{const b=$('dKind').querySelector('[aria-pressed=true]');if(!b){$('dErr').hidden=false;return}addLog({t:'diaper',at:atFrom($('dAt').value),k:b.dataset.d});clearDia()};
 $('pSave').onclick=()=>{if(pickV('pumpMode','p')==='both'){const m=+$('pB').value;if(!(m>0&&m<=2000)){$('pB').focus();return}addLog({t:'pump',at:atFrom($('pAt').value),ml:m});$('pB').value='';return}
 const r=+$('pR').value||0,l=+$('pL').value||0;if(r<0||l<0||r>1000||l>1000||!r&&!l){$('pR').focus();return}addLog({t:'pump',at:atFrom($('pAt').value),r,l});$('pR').value='';$('pL').value=''};
 $('tl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const at=+b.dataset.del,i=S.log.findIndex(x=>x.at===at);if(i>=0){S.log.splice(i,1);save();renderFeeds()}});

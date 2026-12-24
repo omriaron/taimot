@@ -1,6 +1,6 @@
 // Offline support for טעימות ראשונות.
 // Bump VERSION whenever index.html or icons change, so phones pick up the new version.
-const VERSION = 'taimot-v9';
+const VERSION = 'taimot-v10';
 const SHELL = [
   './',
   './index.html',
