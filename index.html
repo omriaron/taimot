@@ -477,7 +477,9 @@ body.wopen{overflow:hidden}
 <div class="r"><div><label for="btMl">כמה אכל (מ״ל)</label><input id="btMl" type="number" min="5" max="400" step="5" inputmode="numeric" placeholder="90"></div><div><label for="btAt">שעה</label><input id="btAt" type="time"></div><button type="button" class="save" id="btSave">שמירה</button></div>
 </div>
 <div class="form2" id="f-pump" hidden>
-<div class="r"><div><label for="pR">ימין (מ״ל)</label><input id="pR" type="number" min="0" max="400" step="5" inputmode="numeric" placeholder="60"></div><div><label for="pL">שמאל (מ״ל)</label><input id="pL" type="number" min="0" max="400" step="5" inputmode="numeric" placeholder="50"></div></div>
+<div class="pick" id="pumpMode"><button type="button" data-p="split" aria-pressed="true">כל צד בנפרד</button><button type="button" data-p="both" aria-pressed="false">שני הצדדים יחד</button></div>
+<div class="r" id="pBoth" hidden><div><label for="pB">כמה נשאב בסך הכול (מ״ל)</label><input id="pB" type="number" min="0" max="800" step="5" inputmode="numeric" placeholder="110"></div></div>
+<div class="r" id="pSplit"><div><label for="pR">ימין (מ״ל)</label><input id="pR" type="number" min="0" max="400" step="5" inputmode="numeric" placeholder="60"></div><div><label for="pL">שמאל (מ״ל)</label><input id="pL" type="number" min="0" max="400" step="5" inputmode="numeric" placeholder="50"></div></div>
 <div class="r"><div><label for="pAt">שעה</label><input id="pAt" type="time"></div><button type="button" class="save" id="pSave">שמירה</button></div>
 </div>
 </div>
@@ -1371,6 +1373,8 @@ const sideN={R:'ימין',L:'שמאל'};
 const isFeed=e=>e.t==='breast'||e.t==='bottle';
 const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN)),h=Math.floor(m/60);return h?`${h} שע׳${m%60?` ו־${m%60} דק׳`:''}`:`${m} דק׳`};
 const bdesc=e=>e.parts&&e.parts.length>1?e.parts.map(x=>`${sideN[x.side]} ${x.min}`).join(' + ')+' דק׳':`צד ${sideN[e.side]}, ${e.min} דק׳`;
+// שאיבה: r ו־l לכל צד בנפרד, או ml לשני הצדדים יחד
+const pumpMl=e=>(e.r||0)+(e.l||0)+(e.ml||0);
 const edesc=e=>e.t==='breast'?`הנקה, ${bdesc(e)}`:`בקבוק ${e.k==='formula'?'תמ״ל':'חלב אם'}, ${e.ml} מ״ל`;
 function feedsDefault(d,mode){
 if(d==null)return 8;
@@ -1444,39 +1448,43 @@ renderSince();day24();
 const now=Date.now(),es=[...S.log].sort((a,b)=>b.at-a.at);
 const day=es.filter(e=>now-e.at<24*HOUR);
 const feeds=day.filter(isFeed).length,bml=day.filter(e=>e.t==='bottle').reduce((a,e)=>a+e.ml,0),bmin=day.filter(e=>e.t==='breast').reduce((a,e)=>a+e.min,0);
-const pumped=day.filter(e=>e.t==='pump').reduce((a,e)=>a+(e.r||0)+(e.l||0),0);
+const pumped=day.filter(e=>e.t==='pump').reduce((a,e)=>a+pumpMl(e),0);
 const s4=S.log.filter(e=>now-e.at<96*HOUR);
-const stock=Math.max(0,s4.filter(e=>e.t==='pump').reduce((a,e)=>a+(e.r||0)+(e.l||0),0)-s4.filter(e=>e.t==='bottle'&&e.k==='breast').reduce((a,e)=>a+e.ml,0));
-const old=S.log.filter(e=>e.t==='pump'&&now-e.at>=72*HOUR&&now-e.at<96*HOUR).reduce((a,e)=>a+(e.r||0)+(e.l||0),0);
+const stock=Math.max(0,s4.filter(e=>e.t==='pump').reduce((a,e)=>a+pumpMl(e),0)-s4.filter(e=>e.t==='bottle'&&e.k==='breast').reduce((a,e)=>a+e.ml,0));
+const old=S.log.filter(e=>e.t==='pump'&&now-e.at>=72*HOUR&&now-e.at<96*HOUR).reduce((a,e)=>a+pumpMl(e),0);
 const c=milkCalc(),over=c.day&&S.feedMode==='formula'&&bml>c.day[1];
 $('fsum').innerHTML=`<div><b>${feeds}</b><span>האכלות ב־24 שעות</span></div><div class="${over?'over':''}"><b>${bml} מ״ל</b><span>מבקבוק${c.day&&S.feedMode!=='breast'?`, יעד ${rng(c.day[0],c.day[1])}`:''}</span></div>
 <div><b>${bmin} דק׳</b><span>הנקה</span></div><div><b>${pumped} מ״ל</b><span>נשאב</span></div>
 <div class="wide"><b>${stock} מ״ל</b><span>חלב שאוב במלאי: מה שנשאב ב־4 הימים האחרונים, פחות מה שניתן בבקבוק.${old?` <b class="warn">${old} מ״ל נשאבו לפני יותר מ־3 ימים: להשתמש עד מחר או להקפיא.</b>`:''}</span></div>`;
 const shown=es.filter(e=>now-e.at<48*HOUR);
-$('tl').innerHTML=shown.map(e=>{const what=e.t==='breast'?`<b>הנקה</b><small>${bdesc(e)}`:e.t==='bottle'?`<b>${e.ml} מ״ל</b><small>${e.k==='formula'?'תמ״ל':'חלב אם'} בבקבוק`:`<b>נשאבו ${(e.r||0)+(e.l||0)} מ״ל</b><small>ימין ${e.r||0}, שמאל ${e.l||0}`;
+$('tl').innerHTML=shown.map(e=>{const what=e.t==='breast'?`<b>הנקה</b><small>${bdesc(e)}`:e.t==='bottle'?`<b>${e.ml} מ״ל</b><small>${e.k==='formula'?'תמ״ל':'חלב אם'} בבקבוק`:`<b>נשאבו ${pumpMl(e)} מ״ל</b><small>${e.ml?'שני הצדדים יחד':`ימין ${e.r||0}, שמאל ${e.l||0}`}`;
 return`<li><time>${hmT(e.at)}</time>${icon(feedIc[e.t],40)}<span>${what}${new Date(e.at).toDateString()!==new Date().toDateString()?', אתמול':''}</small></span><button type="button" data-del="${e.at}" aria-label="מחיקת הרישום מ־${hmT(e.at)}">×</button></li>`}).join('')||'<li class="emptyl">עוד אין רישומים ב־48 השעות האחרונות.</li>';
 $('tlMore').textContent=S.log.length>shown.length?`מוצגות 48 השעות האחרונות. בסך הכל ${S.log.length} רישומים.`:'';
 renderCalc();
 }
 const addLog=e=>{edit();S.log.push(e);S.log=S.log.filter(x=>Date.now()-x.at<60*DAY);save();renderFeeds()};
+const setPump=m=>{$('pumpMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===m));$('pBoth').hidden=m!=='both';$('pSplit').hidden=m==='both'};
 const pickV=(id,attr)=>$(id).querySelector('[aria-pressed=true]').dataset[attr];
 const atFrom=v=>{if(!v)return Date.now();const[h,m]=v.split(':').map(Number),d=new Date();d.setHours(h,m,0,0);if(+d>Date.now()+MIN)d.setDate(d.getDate()-1);return+d};
 document.querySelector('.acts').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;
 const open=b.getAttribute('aria-expanded')!=='true';
 document.querySelectorAll('.acts button').forEach(x=>{x.setAttribute('aria-expanded',x===b&&open);$('f-'+x.dataset.open).hidden=!(x===b&&open)});
 const t=new Date(),v=`${pad(t.getHours())}:${pad(t.getMinutes())}`;['bAt','btAt','pAt'].forEach(id=>$(id).value=v);
+if(b.dataset.open==='pump')setPump(S.pumpMode==='both'?'both':'split');
 if(b.dataset.open==='bottle')$('milkType').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===(S.feedMode==='formula'?'formula':'breast')))});
 document.addEventListener('click',e=>{const b=e.target.closest('.pick button');if(!b)return;const g=b.parentElement;
 g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
 if(g.id==='side'&&S.run){S.run.side=b.dataset.s;save();renderSince()}
 if(g.id==='fmode'){edit();S.feedMode=b.dataset.m;save();renderFeeds()}
+if(g.id==='pumpMode'){S.pumpMode=b.dataset.p;save();setPump(S.pumpMode)}
 if(g.id==='mKind')$('mFixed').hidden=b.dataset.k==='prn'});
 $('tStart').onclick=()=>{edit();S.run={start:Date.now(),side:pickV('side','s')};save();renderSince()};
 $('tSwitch').onclick=()=>{const r=S.run,m=Math.max(1,Math.round((Date.now()-r.start)/MIN));r.parts=[...(r.parts||[]),{side:r.side,min:m}];r.first=r.first||r.start;r.start=Date.now();r.side=r.side==='R'?'L':'R';save();renderSince()};
 $('tStop').onclick=()=>{const r=S.run,parts=[...(r.parts||[]),{side:r.side,min:Math.max(1,Math.round((Date.now()-r.start)/MIN))}];S.run=null;addLog({t:'breast',at:r.first||r.start,side:r.side,min:parts.reduce((a,x)=>a+x.min,0),parts})};
 $('bSave').onclick=()=>{const m=+$('bMin').value;if(!(m>0&&m<=180)){$('bMin').focus();return}addLog({t:'breast',at:atFrom($('bAt').value),side:pickV('side','s'),min:m});$('bMin').value=''};
 $('btSave').onclick=()=>{const m=+$('btMl').value;if(!(m>0&&m<=500)){$('btMl').focus();return}addLog({t:'bottle',at:atFrom($('btAt').value),ml:m,k:pickV('milkType','k')});$('btMl').value=''};
-$('pSave').onclick=()=>{const r=+$('pR').value||0,l=+$('pL').value||0;if(r<0||l<0||r>1000||l>1000||!r&&!l){$('pR').focus();return}addLog({t:'pump',at:atFrom($('pAt').value),r,l});$('pR').value='';$('pL').value=''};
+$('pSave').onclick=()=>{if(pickV('pumpMode','p')==='both'){const m=+$('pB').value;if(!(m>0&&m<=2000)){$('pB').focus();return}addLog({t:'pump',at:atFrom($('pAt').value),ml:m});$('pB').value='';return}
+const r=+$('pR').value||0,l=+$('pL').value||0;if(r<0||l<0||r>1000||l>1000||!r&&!l){$('pR').focus();return}addLog({t:'pump',at:atFrom($('pAt').value),r,l});$('pR').value='';$('pL').value=''};
 $('tl').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const at=+b.dataset.del,i=S.log.findIndex(x=>x.at===at);if(i>=0){S.log.splice(i,1);save();renderFeeds()}});
 $('mix').addEventListener('input',e=>{S.mix=+e.target.value;save();renderCalc()});
 $('nfeeds').addEventListener('input',e=>{S.feeds=+e.target.value||null;save();renderCalc()});
